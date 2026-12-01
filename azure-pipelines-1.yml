@@ -1,19 +1,76 @@
-# Starter pipeline
-# Start with a minimal pipeline that you can customize to build and deploy your code.
-# Add steps that build, run tests, deploy, and more:
-# https://aka.ms/yaml
+
+# ==========================================
+# Azure DevOps CI Pipeline with Artifacts
+# ==========================================
 
 trigger:
-- main
+  branches:
+    include:
+      - main
 
+# Agent Pool
 pool:
-  vmImage: ubuntu-latest
+  vmImage: 'ubuntu-latest'
 
+# Variables
+variables:
+  buildConfiguration: 'Release'
+  artifactName: 'MyArtifact'
+
+# Pipeline Steps
 steps:
-- script: echo Hello, world!
-  displayName: 'Run a one-line script'
 
+# Step 1: Display Welcome Message
 - script: |
-    echo Add other tasks to build, test, and deploy your project.
-    echo See https://aka.ms/yaml
-  displayName: 'Run a multi-line script'
+    echo "=================================="
+    echo "Starting Azure DevOps CI Pipeline"
+    echo "=================================="
+  displayName: 'Start Pipeline'
+
+# Step 2: Check Source Code
+- script: |
+    echo "Checking source code..."
+    pwd
+    ls -la
+  displayName: 'Check Source Code'
+
+# Step 3: Run Single Line Script
+- script: echo "Hello World from Azure DevOps"
+  displayName: 'Run Hello World Script'
+
+# Step 4: Run Multi Line Script
+- script: |
+    echo "Build Process Started"
+    echo "Running CI Pipeline"
+    echo "Preparing Artifact Files"
+  displayName: 'Run Multi Line Script'
+
+# Step 5: Create Artifact Directory
+- script: |
+    mkdir -p $(Build.ArtifactStagingDirectory)
+  displayName: 'Create Artifact Directory'
+
+# Step 6: Create Files for Artifact
+- script: |
+    echo "Hello from Azure DevOps Pipeline" > $(Build.ArtifactStagingDirectory)/hello.txt
+    echo "This is my first Azure DevOps Artifact" > $(Build.ArtifactStagingDirectory)/readme.txt
+    echo "Build Configuration: $(buildConfiguration)" > $(Build.ArtifactStagingDirectory)/build-info.txt
+    ls -la $(Build.ArtifactStagingDirectory)
+  displayName: 'Create Artifact Files'
+
+# Step 7: Publish Pipeline Artifact
+- task: PublishPipelineArtifact@1
+  displayName: 'Publish Build Artifact'
+  inputs:
+    targetPath: '$(Build.ArtifactStagingDirectory)'
+    artifact: '$(artifactName)'
+    publishLocation: 'pipeline'
+
+# Step 8: Finish Pipeline
+- script: |
+    echo "=================================="
+    echo "CI Pipeline Completed Successfully"
+    echo "Artifact Published Successfully"
+    echo "=================================="
+  displayName: 'Finish Pipeline'
+
